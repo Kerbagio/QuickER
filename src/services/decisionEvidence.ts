@@ -45,7 +45,8 @@ export function buildDecisionEvidence<T extends ComparableHospital>(
   const timeDeltaVsFastest =
     recommended.etaMinutes - fastestByEta.etaMinutes;
 
-  let reason: DecisionReason = "availability-tradeoff";
+  // Fall-through: the recommendation ties the nearest option on ETA.
+  let reason: DecisionReason = "nearest-is-best";
   if (
     recommended.id === nearestByDistance.id &&
     recommended.id === fastestByEta.id

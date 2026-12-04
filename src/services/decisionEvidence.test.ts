@@ -62,6 +62,16 @@ describe("decision evidence", () => {
     expect(evidence?.timeDeltaVsFastest).toBe(3);
   });
 
+  it("does not report a 0-minute trade-off when the choice ties the nearest ETA", () => {
+    const evidence = buildDecisionEvidence([
+      { ...hospital("er-confirmed", 4, 2.4), erStatus: "confirmed" as const },
+      { ...hospital("nearest", 4, 2.1), erStatus: "unconfirmed" as const },
+    ]);
+
+    expect(evidence?.reason).toBe("nearest-is-best");
+    expect(evidence?.timeDeltaVsNearest).toBe(0);
+  });
+
   it("recognizes when one hospital is nearest, fastest, and recommended", () => {
     const evidence = buildDecisionEvidence([
       hospital("same", 6, 2),

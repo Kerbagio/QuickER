@@ -58,20 +58,27 @@ const DecisionEvidenceCard = ({ evidence }: DecisionEvidenceCardProps) => {
   const isFaster = evidence.reason === "faster-than-nearest";
   const isTradeoff = evidence.reason === "availability-tradeoff";
   const isErTradeoff = evidence.reason === "er-tradeoff";
+  const tiesNearest =
+    evidence.reason === "nearest-is-best" &&
+    evidence.recommended.id !== evidence.nearestByDistance.id;
   const headline = isFaster
     ? `${evidence.timeDeltaVsNearest} min faster than the closest option`
     : isErTradeoff
       ? `${evidence.timeDeltaVsFastest} min longer to reach a confirmed ER`
       : isTradeoff
         ? `${evidence.timeDeltaVsFastest} min availability trade-off`
-        : "Closest, fastest, and suitable are the same option";
+        : tiesNearest
+          ? "Same ETA as the closest option"
+          : "Closest, fastest, and suitable are the same option";
   const explanation = isFaster
     ? `${evidence.nearestByDistance.name} has the shortest returned route distance, but ${evidence.recommended.name} has the lower current ETA.`
     : isErTradeoff
       ? `${evidence.fastestByEta.name} has the raw fastest ETA, but public map data does not confirm it has an emergency department. ${evidence.recommended.name} is ER-confirmed and only slightly slower.`
       : isTradeoff
         ? `${evidence.fastestByEta.name} has the raw fastest ETA, but the clearly labelled availability order moves ${evidence.recommended.name} ahead.`
-        : `${evidence.recommended.name} leads on both returned route distance and ETA, so QuickER does not force a different choice.`;
+        : tiesNearest
+          ? `${evidence.nearestByDistance.name} is closer, but ${evidence.recommended.name} has the same ETA and stronger emergency-department or availability evidence.`
+          : `${evidence.recommended.name} leads on both returned route distance and ETA, so QuickER does not force a different choice.`;
 
   return (
     <Card className="overflow-hidden border-primary/20 shadow-soft">

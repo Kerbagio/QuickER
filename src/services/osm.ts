@@ -238,6 +238,20 @@ async function loadFromPhoton(
   return dedupeHospitals(hospitals);
 }
 
+async function loadFromSnapshot(
+  lat: number,
+  lng: number,
+  radiusKm: number,
+): Promise<OSMHospital[]> {
+  const { LEBANON_HOSPITAL_SNAPSHOT } = await import(
+    "@/data/lebanonHospitalSnapshot"
+  );
+  return LEBANON_HOSPITAL_SNAPSHOT.filter(
+    (hospital) =>
+      haversineKm(lat, lng, hospital.lat, hospital.lng) <= radiusKm,
+  );
+}
+
 async function loadHospitalsFromProviders(
   lat: number,
   lng: number,
@@ -260,6 +274,14 @@ async function loadHospitalsFromProviders(
     if (photonHospitals.length > 0) return photonHospitals;
   } catch {
     // Continue to final failure below.
+  }
+
+  // Built-in snapshot (Lebanon only): works when every online provider is down.
+  try {
+    const snapshotHospitals = await loadFromSnapshot(lat, lng, radiusKm);
+    if (snapshotHospitals.length > 0) return snapshotHospitals;
+  } catch {
+    // Continue to the final Overpass retry.
   }
 
   // One more Overpass pass after Photon failed — providers recover quickly.

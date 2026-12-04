@@ -153,6 +153,47 @@ describe("searchHospitals", () => {
     expect(mocks.recordDecision).not.toHaveBeenCalled();
   });
 
+  it("removes researched non-hospitals and applies researched ER facts", async () => {
+    mocks.fetchHospitalsFromOSM.mockResolvedValue([
+      {
+        id: "node-8210281883",
+        name: "Pet market & Vet hospital",
+        lat: 33.9,
+        lng: 35.5,
+        tags: { emergency: "yes" },
+      },
+      {
+        id: "node-713413597",
+        name: "American University Hospital",
+        lat: 33.9,
+        lng: 35.48,
+        tags: {},
+      },
+    ]);
+    mocks.calculateHospitalEtas.mockResolvedValue({
+      estimates: [
+        {
+          hospitalId: "node-713413597",
+          durationMinutes: 6,
+          distanceKm: 2,
+          source: "road-network",
+        },
+      ],
+      source: "road-network",
+      notice: "Road ETAs",
+      generatedAt: "2026-12-05T00:00:00.000Z",
+    });
+
+    const result = await searchHospitals(33.89, 35.5, { recordDecision: false });
+
+    expect(result.hospitals.map((hospital) => hospital.name)).toEqual([
+      "American University Hospital",
+    ]);
+    expect(result.bestOption.erStatus).toBe("confirmed");
+    const routed = mocks.calculateHospitalEtas.mock.calls[0][1] as Array<{ id: string }>;
+    expect(routed.map((candidate) => candidate.id)).toEqual(["node-713413597"]);
+  });
+
   it("returns a typed error when discovery finds no hospitals", async () => {
     mocks.fetchHospitalsFromOSM.mockResolvedValue([]);
 

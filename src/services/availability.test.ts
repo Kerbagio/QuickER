@@ -74,6 +74,15 @@ describe("sortForDispatch", () => {
     expect(result[0].name).toBe("Untagged accepting");
   });
 
+  it("puts the closer hospital first when ETAs are equal", () => {
+    const result = sortForDispatch([
+      { name: "Farther", etaMinutes: 4, distanceKm: 2.4, erStatus: "confirmed" as const, availability: record("unknown") },
+      { name: "Closer", etaMinutes: 4, distanceKm: 2.1, erStatus: "confirmed" as const, availability: record("unknown") },
+    ]);
+
+    expect(result[0].name).toBe("Closer");
+  });
+
   it("does not mutate the input array", () => {
     const input = [
       { name: "Second", etaMinutes: 10, availability: record("unknown") },

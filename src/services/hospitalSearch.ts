@@ -5,12 +5,16 @@ import {
   sortForDispatch,
 } from "@/services/availability";
 import {
-  erStatusFromTags,
   normalizeEmergencyType,
   type EmergencyType,
   type ErStatus,
 } from "@/services/emergency";
 import { buildDecisionEvidence } from "@/services/decisionEvidence";
+import {
+  facilityNote,
+  isNotAHospital,
+  resolveErStatus,
+} from "@/services/facilityFacts";
 import {
   type OSMHospital,
   fetchHospitalsFromOSM,
@@ -37,6 +41,8 @@ export interface Hospital {
   specialty: string;
   specialtyMatch: SpecialtyMatch;
   erStatus: ErStatus;
+  /** Researched warning, e.g. "Reported closed. Call before going." */
+  facilityNote?: string;
   trafficDelayMinutes?: number;
   availability: AvailabilityRecord;
   tags: Record<string, string>;
@@ -160,6 +166,9 @@ export async function searchHospitals(
   } catch {
     throw new HospitalSearchError("provider-unavailable");
   }
+  // Drop places mapped as hospitals that are not (Red Cross stations, vets,
+  // labs, outpatient clinics, duplicate entries…).
+  osmHospitals = osmHospitals.filter((hospital) => !isNotAHospital(hospital.id));
   if (osmHospitals.length === 0) {
     throw new HospitalSearchError("no-hospitals");
   }
@@ -210,7 +219,8 @@ export async function searchHospitals(
         distanceKm,
         specialty: specialtyLabel(hospital, emergencyType, match),
         specialtyMatch: match,
-        erStatus: erStatusFromTags(hospital.tags),
+        erStatus: resolveErStatus(hospital.id, hospital.tags),
+        facilityNote: facilityNote(hospital.id),
         trafficDelayMinutes: route.trafficDelayMinutes,
         availability: getAvailability(hospital.id),
         tags: hospital.tags ?? {},

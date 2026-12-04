@@ -434,6 +434,12 @@ const Index = () => {
                       {sourceLabels[bestOption.etaSource]}
                     </Badge>
                   </div>
+                  {bestOption.facilityNote ? (
+                    <p className="mt-3 flex max-w-2xl items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+                      <span>{bestOption.facilityNote}</span>
+                    </p>
+                  ) : null}
                   <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
                     Ranked by availability status first, then fastest ETA among eligible facilities. Demo availability is not hospital-confirmed.
                   </p>
@@ -542,6 +548,12 @@ const Index = () => {
                         {availabilityLabel(hospital.availability.status)}
                       </Badge>
                     </div>
+                    {hospital.facilityNote ? (
+                      <p className="mt-2 flex items-start gap-1.5 text-xs text-warning">
+                        <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                        <span>{hospital.facilityNote}</span>
+                      </p>
+                    ) : null}
                   </div>
                   <div className="shrink-0 text-right">
                     <div className="text-2xl font-bold text-primary">

@@ -275,6 +275,20 @@ const ar: TranslationTable = {
   "Call hospital": "اتصل بالمستشفى",
   "Why this hospital?": "لماذا هذا المستشفى؟",
   "Skip": "تخطي",
+  // Researched facility warnings (src/data/lebanonFacilityFacts.ts)
+  "No emergency department (specialised hospital). Choose another hospital for emergencies.": "لا يوجد قسم طوارئ (مستشفى متخصص). اختر مستشفى آخر في حالات الطوارئ.",
+  "Reported closed. Call before going.": "أُفيد بأنه مغلق. اتصل قبل الذهاب.",
+  "Reported closed by WHO (mid-2026). Call before going.": "أفادت منظمة الصحة العالمية بأنه مغلق (منتصف 2026). اتصل قبل الذهاب.",
+  "Marked closed on OpenStreetMap. Choose another hospital.": "مُعلَّم كمغلق على OpenStreetMap. اختر مستشفى آخر.",
+  "Military hospital. It may only treat military patients; call first.": "مستشفى عسكري. قد يعالج المرضى العسكريين فقط؛ اتصل أولاً.",
+  "UN peacekeeping (UNIFIL) hospital. It may not treat the public; call first.": "مستشفى قوات حفظ السلام (اليونيفيل). قد لا يستقبل عامة الناس؛ اتصل أولاً.",
+  "Psychiatric hospital. No general emergency department; choose another hospital.": "مستشفى للأمراض النفسية. لا يوجد قسم طوارئ عام؛ اختر مستشفى آخر.",
+  "Long-term, psychiatric and elderly care. No emergency department listed; choose another hospital.": "رعاية طويلة الأمد ونفسية ولكبار السن. لا يوجد قسم طوارئ مدرج؛ اختر مستشفى آخر.",
+  "Long-term chronic care. No emergency department listed; choose another hospital.": "رعاية طويلة الأمد للأمراض المزمنة. لا يوجد قسم طوارئ مدرج؛ اختر مستشفى آخر.",
+  "Long-term care. No emergency department listed; choose another hospital.": "رعاية طويلة الأمد. لا يوجد قسم طوارئ مدرج؛ اختر مستشفى آخر.",
+  "Eye and ENT specialty hospital. No general emergency department listed.": "مستشفى متخصص في العيون والأنف والأذن والحنجرة. لا يوجد قسم طوارئ عام مدرج.",
+  "Children's cancer centre. For emergencies use the main hospital emergency department.": "مركز لسرطان الأطفال. في حالات الطوارئ توجّه إلى قسم الطوارئ في المستشفى الرئيسي.",
+  "Same ETA as the closest option": "وقت الوصول نفسه للخيار الأقرب",
 };
 
 const fr: TranslationTable = {
@@ -550,6 +564,20 @@ const fr: TranslationTable = {
   "Call hospital": "Appeler l’hôpital",
   "Why this hospital?": "Pourquoi cet hôpital ?",
   "Skip": "Passer",
+  // Researched facility warnings (src/data/lebanonFacilityFacts.ts)
+  "No emergency department (specialised hospital). Choose another hospital for emergencies.": "Pas de service d’urgences (hôpital spécialisé). Choisissez un autre hôpital en cas d’urgence.",
+  "Reported closed. Call before going.": "Signalé fermé. Appelez avant de vous déplacer.",
+  "Reported closed by WHO (mid-2026). Call before going.": "Signalé fermé par l’OMS (mi-2026). Appelez avant de vous déplacer.",
+  "Marked closed on OpenStreetMap. Choose another hospital.": "Indiqué fermé sur OpenStreetMap. Choisissez un autre hôpital.",
+  "Military hospital. It may only treat military patients; call first.": "Hôpital militaire. Il peut ne soigner que des patients militaires ; appelez d’abord.",
+  "UN peacekeeping (UNIFIL) hospital. It may not treat the public; call first.": "Hôpital de la FINUL (ONU). Il peut ne pas accueillir le public ; appelez d’abord.",
+  "Psychiatric hospital. No general emergency department; choose another hospital.": "Hôpital psychiatrique. Pas de service d’urgences général ; choisissez un autre hôpital.",
+  "Long-term, psychiatric and elderly care. No emergency department listed; choose another hospital.": "Soins de longue durée, psychiatriques et gériatriques. Aucun service d’urgences indiqué ; choisissez un autre hôpital.",
+  "Long-term chronic care. No emergency department listed; choose another hospital.": "Soins chroniques de longue durée. Aucun service d’urgences indiqué ; choisissez un autre hôpital.",
+  "Long-term care. No emergency department listed; choose another hospital.": "Soins de longue durée. Aucun service d’urgences indiqué ; choisissez un autre hôpital.",
+  "Eye and ENT specialty hospital. No general emergency department listed.": "Hôpital spécialisé en ophtalmologie et ORL. Aucun service d’urgences général indiqué.",
+  "Children's cancer centre. For emergencies use the main hospital emergency department.": "Centre de cancérologie pédiatrique. En cas d’urgence, allez aux urgences de l’hôpital principal.",
+  "Same ETA as the closest option": "Même temps d’arrivée que l’option la plus proche",
 };
 
 const tables: Record<Exclude<RuntimeLanguage, "en">, TranslationTable> = {
@@ -564,6 +592,11 @@ interface PatternTranslation {
 }
 
 const patterns: PatternTranslation[] = [
+  {
+    pattern: /^(.+) is closer, but (.+) has the same ETA and stronger emergency-department or availability evidence\.$/,
+    ar: (match) => `${match[1]} أقرب، لكن ${match[2]} لديه وقت الوصول نفسه وأدلة أقوى على وجود قسم طوارئ أو على التوفر.`,
+    fr: (match) => `${match[1]} est plus proche, mais ${match[2]} a le même temps d’arrivée et de meilleures preuves de service d’urgences ou de disponibilité.`,
+  },
   {
     pattern: /^(\d+) min longer to reach a confirmed ER$/,
     ar: (match) => `${match[1]} دقيقة إضافية للوصول إلى قسم طوارئ مؤكد`,

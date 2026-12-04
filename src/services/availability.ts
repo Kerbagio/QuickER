@@ -84,12 +84,14 @@ function effectiveEta(hospital: {
  * 2. Hospitals tagged as having no ER go after every other hospital
  * 3. ETA, where an ER-confirmed hospital wins if it is at most
  *    UNCONFIRMED_ER_HANDICAP_MINUTES slower than an unconfirmed one
+ * 4. Equal ETAs: the closer hospital first
  */
 export function sortForDispatch<
   T extends {
     etaMinutes: number;
     availability: AvailabilityRecord;
     erStatus?: ErStatus;
+    distanceKm?: number;
   },
 >(hospitals: T[]): T[] {
   return [...hospitals].sort((first, second) => {
@@ -100,7 +102,8 @@ export function sortForDispatch<
       tierDifference ||
       erTier(first.erStatus) - erTier(second.erStatus) ||
       effectiveEta(first) - effectiveEta(second) ||
-      first.etaMinutes - second.etaMinutes
+      first.etaMinutes - second.etaMinutes ||
+      (first.distanceKm ?? 0) - (second.distanceKm ?? 0)
     );
   });
 }
