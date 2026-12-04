@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import type { Hospital } from "@/services/hospitalSearch";
 import type { DecisionEvidence } from "@/services/decisionEvidence";
 import { availabilityLabel } from "@/services/availability";
+import { erStatusLabel } from "@/services/emergency";
 
 interface DecisionEvidenceCardProps {
   evidence: DecisionEvidence<Hospital>;
@@ -47,6 +48,7 @@ const ComparisonCell = ({
       <span>{hospital.distance}</span>
     </div>
     <p className="mt-2 text-xs text-muted-foreground">
+      {erStatusLabel(hospital.erStatus)} •{" "}
       {availabilityLabel(hospital.availability.status)}
     </p>
   </div>
@@ -55,16 +57,21 @@ const ComparisonCell = ({
 const DecisionEvidenceCard = ({ evidence }: DecisionEvidenceCardProps) => {
   const isFaster = evidence.reason === "faster-than-nearest";
   const isTradeoff = evidence.reason === "availability-tradeoff";
+  const isErTradeoff = evidence.reason === "er-tradeoff";
   const headline = isFaster
     ? `${evidence.timeDeltaVsNearest} min faster than the closest option`
-    : isTradeoff
-      ? `${evidence.timeDeltaVsFastest} min availability trade-off`
-      : "Closest, fastest, and suitable are the same option";
+    : isErTradeoff
+      ? `${evidence.timeDeltaVsFastest} min longer to reach a confirmed ER`
+      : isTradeoff
+        ? `${evidence.timeDeltaVsFastest} min availability trade-off`
+        : "Closest, fastest, and suitable are the same option";
   const explanation = isFaster
     ? `${evidence.nearestByDistance.name} has the shortest returned route distance, but ${evidence.recommended.name} has the lower current ETA.`
-    : isTradeoff
-      ? `${evidence.fastestByEta.name} has the raw fastest ETA, but the clearly labelled availability order moves ${evidence.recommended.name} ahead.`
-      : `${evidence.recommended.name} leads on both returned route distance and ETA, so QuickER does not force a different choice.`;
+    : isErTradeoff
+      ? `${evidence.fastestByEta.name} has the raw fastest ETA, but public map data does not confirm it has an emergency department. ${evidence.recommended.name} is ER-confirmed and only slightly slower.`
+      : isTradeoff
+        ? `${evidence.fastestByEta.name} has the raw fastest ETA, but the clearly labelled availability order moves ${evidence.recommended.name} ahead.`
+        : `${evidence.recommended.name} leads on both returned route distance and ETA, so QuickER does not force a different choice.`;
 
   return (
     <Card className="overflow-hidden border-primary/20 shadow-soft">

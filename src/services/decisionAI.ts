@@ -15,6 +15,18 @@ export interface DecisionBriefProgress {
 
 function comparisonSentence(decision: DecisionRecord): string {
   if (
+    decision.selectionReason === "er-tradeoff" &&
+    decision.fastestHospital &&
+    decision.fastestEtaMinutes !== undefined
+  ) {
+    const extraMinutes = Math.max(
+      0,
+      decision.etaMinutes - decision.fastestEtaMinutes,
+    );
+    return `The raw fastest ETA belongs to ${decision.fastestHospital}, but its emergency department is not confirmed in public map data; QuickER adds ${extraMinutes} ${extraMinutes === 1 ? "minute" : "minutes"} to reach an ER-confirmed hospital.`;
+  }
+
+  if (
     decision.selectionReason === "availability-tradeoff" &&
     decision.fastestHospital &&
     decision.fastestEtaMinutes !== undefined

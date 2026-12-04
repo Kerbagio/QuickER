@@ -30,6 +30,50 @@ describe("sortForDispatch", () => {
     ]);
   });
 
+  it("prefers an ER-confirmed hospital when it is at most 5 minutes slower", () => {
+    const result = sortForDispatch([
+      { name: "Untagged fast", etaMinutes: 8, erStatus: "unconfirmed" as const, availability: record("unknown") },
+      { name: "ER slightly slower", etaMinutes: 12, erStatus: "confirmed" as const, availability: record("unknown") },
+    ]);
+
+    expect(result.map((hospital) => hospital.name)).toEqual([
+      "ER slightly slower",
+      "Untagged fast",
+    ]);
+  });
+
+  it("keeps a much faster untagged hospital ahead of a far ER-confirmed one", () => {
+    const result = sortForDispatch([
+      { name: "ER far", etaMinutes: 20, erStatus: "confirmed" as const, availability: record("unknown") },
+      { name: "Untagged near", etaMinutes: 6, erStatus: "unconfirmed" as const, availability: record("unknown") },
+    ]);
+
+    expect(result[0].name).toBe("Untagged near");
+  });
+
+  it("ranks hospitals tagged with no ER after every other hospital", () => {
+    const result = sortForDispatch([
+      { name: "No ER, very close", etaMinutes: 2, erStatus: "none" as const, availability: record("unknown") },
+      { name: "Untagged", etaMinutes: 25, erStatus: "unconfirmed" as const, availability: record("unknown") },
+      { name: "ER", etaMinutes: 30, erStatus: "confirmed" as const, availability: record("unknown") },
+    ]);
+
+    expect(result.map((hospital) => hospital.name)).toEqual([
+      "Untagged",
+      "ER",
+      "No ER, very close",
+    ]);
+  });
+
+  it("still applies availability before ER status", () => {
+    const result = sortForDispatch([
+      { name: "ER diverting", etaMinutes: 5, erStatus: "confirmed" as const, availability: record("diverting") },
+      { name: "Untagged accepting", etaMinutes: 15, erStatus: "unconfirmed" as const, availability: record("accepting") },
+    ]);
+
+    expect(result[0].name).toBe("Untagged accepting");
+  });
+
   it("does not mutate the input array", () => {
     const input = [
       { name: "Second", etaMinutes: 10, availability: record("unknown") },

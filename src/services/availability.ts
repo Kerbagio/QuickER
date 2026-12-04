@@ -1,3 +1,8 @@
+import {
+  type ErStatus,
+  UNCONFIRMED_ER_HANDICAP_MINUTES,
+} from "@/services/emergency";
+
 export type AvailabilityStatus =
   | "accepting"
   | "limited"
@@ -59,14 +64,44 @@ const availabilityTier: Record<AvailabilityStatus, number> = {
   diverting: 3,
 };
 
+function erTier(status: ErStatus | undefined): number {
+  return status === "none" ? 1 : 0;
+}
+
+function effectiveEta(hospital: {
+  etaMinutes: number;
+  erStatus?: ErStatus;
+}): number {
+  return (
+    hospital.etaMinutes +
+    (hospital.erStatus === "unconfirmed" ? UNCONFIRMED_ER_HANDICAP_MINUTES : 0)
+  );
+}
+
+/**
+ * Ranking order:
+ * 1. Availability (accepting → limited → unknown → diverting)
+ * 2. Hospitals tagged as having no ER go after every other hospital
+ * 3. ETA, where an ER-confirmed hospital wins if it is at most
+ *    UNCONFIRMED_ER_HANDICAP_MINUTES slower than an unconfirmed one
+ */
 export function sortForDispatch<
-  T extends { etaMinutes: number; availability: AvailabilityRecord },
+  T extends {
+    etaMinutes: number;
+    availability: AvailabilityRecord;
+    erStatus?: ErStatus;
+  },
 >(hospitals: T[]): T[] {
   return [...hospitals].sort((first, second) => {
     const tierDifference =
       availabilityTier[first.availability.status] -
       availabilityTier[second.availability.status];
-    return tierDifference || first.etaMinutes - second.etaMinutes;
+    return (
+      tierDifference ||
+      erTier(first.erStatus) - erTier(second.erStatus) ||
+      effectiveEta(first) - effectiveEta(second) ||
+      first.etaMinutes - second.etaMinutes
+    );
   });
 }
 

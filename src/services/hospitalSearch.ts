@@ -5,8 +5,10 @@ import {
   sortForDispatch,
 } from "@/services/availability";
 import {
+  erStatusFromTags,
   normalizeEmergencyType,
   type EmergencyType,
+  type ErStatus,
 } from "@/services/emergency";
 import { buildDecisionEvidence } from "@/services/decisionEvidence";
 import {
@@ -34,6 +36,7 @@ export interface Hospital {
   distanceKm: number;
   specialty: string;
   specialtyMatch: SpecialtyMatch;
+  erStatus: ErStatus;
   trafficDelayMinutes?: number;
   availability: AvailabilityRecord;
   tags: Record<string, string>;
@@ -207,6 +210,7 @@ export async function searchHospitals(
         distanceKm,
         specialty: specialtyLabel(hospital, emergencyType, match),
         specialtyMatch: match,
+        erStatus: erStatusFromTags(hospital.tags),
         trafficDelayMinutes: route.trafficDelayMinutes,
         availability: getAvailability(hospital.id),
         tags: hospital.tags ?? {},

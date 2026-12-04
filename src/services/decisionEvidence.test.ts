@@ -52,6 +52,16 @@ describe("decision evidence", () => {
     expect(evidence?.timeDeltaVsNearest).toBe(1);
   });
 
+  it("explains when a confirmed ER is chosen over a faster untagged hospital", () => {
+    const evidence = buildDecisionEvidence([
+      { ...hospital("er-confirmed", 10, 4), erStatus: "confirmed" as const },
+      { ...hospital("untagged", 7, 2), erStatus: "unconfirmed" as const },
+    ]);
+
+    expect(evidence?.reason).toBe("er-tradeoff");
+    expect(evidence?.timeDeltaVsFastest).toBe(3);
+  });
+
   it("recognizes when one hospital is nearest, fastest, and recommended", () => {
     const evidence = buildDecisionEvidence([
       hospital("same", 6, 2),

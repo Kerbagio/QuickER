@@ -1,9 +1,11 @@
 import type { AvailabilityStatus } from "@/services/availability";
+import type { ErStatus } from "@/services/emergency";
 
 export type DecisionReason =
   | "nearest-is-best"
   | "faster-than-nearest"
-  | "availability-tradeoff";
+  | "availability-tradeoff"
+  | "er-tradeoff";
 
 export interface ComparableHospital {
   id: string;
@@ -11,6 +13,7 @@ export interface ComparableHospital {
   etaMinutes: number;
   distanceKm: number;
   availability: { status: AvailabilityStatus };
+  erStatus?: ErStatus;
 }
 
 export interface DecisionEvidence<T extends ComparableHospital> {
@@ -52,7 +55,11 @@ export function buildDecisionEvidence<T extends ComparableHospital>(
     recommended.id !== fastestByEta.id &&
     timeDeltaVsFastest > 0
   ) {
-    reason = "availability-tradeoff";
+    const erMovedItAhead =
+      recommended.availability.status === fastestByEta.availability.status &&
+      recommended.erStatus === "confirmed" &&
+      fastestByEta.erStatus !== "confirmed";
+    reason = erMovedItAhead ? "er-tradeoff" : "availability-tradeoff";
   } else if (timeDeltaVsNearest > 0) {
     reason = "faster-than-nearest";
   }

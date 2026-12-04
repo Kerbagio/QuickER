@@ -31,6 +31,14 @@ function progressLabel(value: unknown) {
 
 function comparisonFact(decision: DecisionRecord): string {
   if (
+    decision.selectionReason === "er-tradeoff" &&
+    decision.fastestHospital &&
+    decision.fastestEtaMinutes !== undefined
+  ) {
+    return `${decision.fastestHospital} has the raw fastest ETA of ${decision.fastestEtaMinutes} minutes, but its emergency department is not confirmed in public map data, so the ER-confirmed ${decision.recommendedHospital} ranks first.`;
+  }
+
+  if (
     decision.selectionReason === "availability-tradeoff" &&
     decision.fastestHospital &&
     decision.fastestEtaMinutes !== undefined

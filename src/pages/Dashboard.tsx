@@ -85,6 +85,13 @@ function downloadCsv(rows: Array<Record<string, CsvValue>>, filename: string) {
 
 function comparisonLabel(record: DecisionRecord): string {
   if (
+    record.selectionReason === "er-tradeoff" &&
+    record.fastestHospital &&
+    record.fastestEtaMinutes !== undefined
+  ) {
+    return `+${Math.max(0, record.etaMinutes - record.fastestEtaMinutes)} min for a confirmed ER`;
+  }
+  if (
     record.selectionReason === "availability-tradeoff" &&
     record.fastestHospital &&
     record.fastestEtaMinutes !== undefined
