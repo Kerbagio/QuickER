@@ -1,18 +1,21 @@
 import { useRef, useState } from "react";
 import {
   AlertCircle,
+  ChevronDown,
   Clock3,
   LoaderCircle,
   MapPin,
   Navigation,
+  Phone,
   RefreshCw,
-  Shield,
+  Route,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import AIDecisionBrief from "@/components/AIDecisionBrief";
 import DecisionEvidenceCard from "@/components/DecisionEvidenceCard";
+import EmergencyCallBar from "@/components/EmergencyCallBar";
 import Layout from "@/components/Layout";
 import LoadingState from "@/components/LoadingState";
 import Map, { type MapRef } from "@/components/Map";
@@ -27,8 +30,10 @@ import {
 import type { EtaSource } from "@/services/routing";
 import {
   emergencyTypeLabel,
+  erStatusLabel,
   normalizeEmergencyType,
   type EmergencyType,
+  type ErStatus,
 } from "@/services/emergency";
 import { buildDecisionEvidence } from "@/services/decisionEvidence";
 import type { DecisionRecord } from "@/services/analytics";
@@ -45,6 +50,24 @@ const availabilityStyles: Record<AvailabilityStatus, string> = {
   diverting: "border-destructive text-destructive",
   unknown: "text-muted-foreground",
 };
+
+const erStatusStyles: Record<ErStatus, string> = {
+  confirmed: "border-success text-success",
+  unconfirmed: "text-muted-foreground",
+  none: "border-destructive text-destructive",
+};
+
+function navigationUrl(hospital: { lat: number; lng: number }): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${hospital.lat},${hospital.lng}&travelmode=driving`;
+}
+
+/** First phone number from OSM tags, cleaned for a tel: link. */
+function hospitalPhone(tags: Record<string, string>): string | null {
+  const raw = tags.phone ?? tags["contact:phone"];
+  if (!raw) return null;
+  const first = raw.split(/[;,]/)[0].replace(/[^\d+]/g, "");
+  return first.length >= 3 ? first : null;
+}
 
 const BEIRUT_DEMO_LOCATION = { lat: 33.8938, lng: 35.5018 };
 type LocationSource = "gps" | "demo";
@@ -200,6 +223,7 @@ const Index = () => {
   };
 
   const facilityLabel = emergencyTypeLabel(selectedType);
+  const bestPhone = bestOption ? hospitalPhone(bestOption.tags) : null;
   const searchButtonLabel = locating
     ? "Getting your current location…"
     : loading
@@ -231,14 +255,9 @@ const Index = () => {
           language === "ar" ? "rtl" : ""
         }`}
       >
-        <Card className="border-2 border-primary/20 bg-hero-gradient p-6 text-center shadow-soft sm:p-8">
-          <div className="mb-5 flex justify-center">
-            <div className="inline-flex items-center rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary">
-              <Shield className="mr-2 h-4 w-4" />
-              QuickER decision support
-            </div>
-          </div>
+        <EmergencyCallBar />
 
+        <Card className="border bg-hero-gradient p-6 text-center shadow-soft sm:p-8">
           <h1 className="mb-4 text-3xl font-bold text-foreground lg:text-4xl">
             Not the nearest hospital—the fastest suitable option
           </h1>
@@ -326,10 +345,6 @@ const Index = () => {
           )}
         </Card>
 
-        <div className="rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm">
-          <strong>Emergency notice:</strong> QuickER does not dispatch ambulances or confirm clinical capability. For an urgent or life-threatening situation, call local emergency services immediately.
-        </div>
-
         {isInitialSearch && (
           <LoadingState
             title="Comparing nearby hospitals"
@@ -389,6 +404,12 @@ const Index = () => {
                   <Badge variant="outline">{bestOption.distance}</Badge>
                   <Badge
                     variant="outline"
+                    className={erStatusStyles[bestOption.erStatus]}
+                  >
+                    {erStatusLabel(bestOption.erStatus)}
+                  </Badge>
+                  <Badge
+                    variant="outline"
                     className={
                       availabilityStyles[bestOption.availability.status]
                     }
@@ -427,26 +448,40 @@ const Index = () => {
                       {bestOption.eta}
                     </p>
                   </div>
-                  <Button
-                    size="lg"
-                    onClick={() => showHospitalRoute(bestOption)}
-                  >
-                    <Navigation className="mr-2 h-5 w-5" />
-                    View route
+                  <Button size="lg" asChild>
+                    <a
+                      href={navigationUrl(bestOption)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Navigation className="mr-2 h-5 w-5" />
+                      Open navigation
+                    </a>
                   </Button>
+                  <div className="flex gap-2 sm:flex-col">
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() => showHospitalRoute(bestOption)}
+                    >
+                      <Route className="mr-2 h-5 w-5" />
+                      View route
+                    </Button>
+                    {bestPhone ? (
+                      <Button size="lg" variant="outline" className="flex-1" asChild>
+                        <a href={`tel:${bestPhone}`}>
+                          <Phone className="mr-2 h-5 w-5" />
+                          Call hospital
+                        </a>
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
               </div>
             </div>
           </Card>
         )}
-
-        {decisionEvidence ? (
-          <DecisionEvidenceCard evidence={decisionEvidence} />
-        ) : null}
-
-        {decisionRecord ? (
-          <AIDecisionBrief decision={decisionRecord} />
-        ) : null}
 
         {userLocation && !isInitialSearch && hospitals.length > 0 ? (
           <div ref={mapSectionRef} className="scroll-mt-24">
@@ -494,6 +529,12 @@ const Index = () => {
                       </Badge>
                       <Badge
                         variant="outline"
+                        className={`text-xs ${erStatusStyles[hospital.erStatus]}`}
+                      >
+                        {erStatusLabel(hospital.erStatus)}
+                      </Badge>
+                      <Badge
+                        variant="outline"
                         className={`text-xs ${
                           availabilityStyles[hospital.availability.status]
                         }`}
@@ -515,6 +556,21 @@ const Index = () => {
             </div>
           </Card>
         )}
+
+        {decisionEvidence ? (
+          <details className="group rounded-2xl border bg-card shadow-soft">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 font-semibold [&::-webkit-details-marker]:hidden">
+              <span>Why this hospital?</span>
+              <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="space-y-6 border-t p-4 sm:p-6">
+              <DecisionEvidenceCard evidence={decisionEvidence} />
+              {decisionRecord ? (
+                <AIDecisionBrief decision={decisionRecord} />
+              ) : null}
+            </div>
+          </details>
+        ) : null}
 
         {error && !loading && (
           <Card className="p-8 text-center">

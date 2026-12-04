@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { lazy, Suspense } from "react";
 import OfflineNotice from "./components/OfflineNotice";
@@ -22,6 +22,18 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
+function hasFinishedOnboarding(): boolean {
+  try {
+    return localStorage.getItem("onboardingDone") === "true";
+  } catch {
+    return false;
+  }
+}
+
+/** Returning users go straight to the hospital search; first-time users see onboarding. */
+const StartPage = () =>
+  hasFinishedOnboarding() ? <Navigate to="/home" replace /> : <Onboarding />;
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider
@@ -38,7 +50,7 @@ const App = () => (
           <ScrollToTop />
           <Suspense fallback={<RouteLoading />}>
             <Routes>
-              <Route path="/" element={<Onboarding />} />
+              <Route path="/" element={<StartPage />} />
               <Route path="/get-started" element={<Onboarding />} />
               <Route path="/home" element={<Index />} />
               <Route path="/triage" element={<Triage />} />

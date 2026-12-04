@@ -1,8 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { MapPin, Shield, Globe, ChevronRight, ChevronLeft, Route, Sparkles } from "lucide-react";
+import { MapPin, Shield, Globe, ChevronRight, ChevronLeft, Route } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { usePageMemory } from "@/hooks/usePageMemory";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -113,9 +112,14 @@ const Onboarding = () => {
       <div className="relative w-full max-w-lg">
         <div className="mb-6 flex items-center justify-between gap-4 px-1">
           <BrandLogo className="h-10" />
-          <Badge variant="outline" className="border-primary/25 bg-background/80 text-primary">
-            <Sparkles className="mr-1.5 h-3.5 w-3.5" /> Free-first
-          </Badge>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={completeOnboarding}
+            className="text-muted-foreground"
+          >
+            Skip
+          </Button>
         </div>
         <Card className={`overflow-hidden border p-0 text-center shadow-strong ${currentSlideData.gradient}`}>
           <div className="border-b bg-background/75 px-6 py-4 backdrop-blur">

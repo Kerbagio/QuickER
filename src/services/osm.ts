@@ -44,7 +44,9 @@ interface PhotonResponse {
 }
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
-const REQUEST_TIMEOUT_MS = 20_000;
+// Each mirror gets 8 s: a small hospital query normally answers in 1–2 s, and a
+// hung mirror should not keep someone waiting 20 s before the next one is tried.
+const REQUEST_TIMEOUT_MS = 8_000;
 const OVERPASS_ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
   "https://lz4.overpass-api.de/api/interpreter",
@@ -132,7 +134,7 @@ async function loadFromOverpass(
   radiusMeters: number,
 ): Promise<OSMHospital[]> {
   const query = `
-    [out:json][timeout:20];
+    [out:json][timeout:8];
     (
       node["amenity"="hospital"](around:${radiusMeters},${lat},${lng});
       way["amenity"="hospital"](around:${radiusMeters},${lat},${lng});

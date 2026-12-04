@@ -267,6 +267,14 @@ const ar: TranslationTable = {
   "Explain this exact routing decision": "اشرح قرار المسار هذا تحديداً",
   "QuickER sends only the selected hospital, ETA, source, comparison, and labelled availability status to the local model. Unsupported clinical claims are rejected.": "يرسل QuickER إلى النموذج المحلي المستشفى المحدد ووقت الوصول والمصدر والمقارنة وحالة التوفر المعلّمة فقط. تُرفض الادعاءات السريرية غير المدعومة.",
   "Generate AI brief": "إنشاء ملخص بالذكاء الاصطناعي",
+  // ER status and simplified home screen
+  "ER confirmed": "قسم طوارئ مؤكد",
+  "ER not confirmed": "قسم الطوارئ غير مؤكد",
+  "No ER listed": "لا يوجد قسم طوارئ مدرج",
+  "View route": "عرض المسار",
+  "Call hospital": "اتصل بالمستشفى",
+  "Why this hospital?": "لماذا هذا المستشفى؟",
+  "Skip": "تخطي",
 };
 
 const fr: TranslationTable = {
@@ -534,6 +542,14 @@ const fr: TranslationTable = {
   "Explain this exact routing decision": "Expliquer précisément cette décision d’itinéraire",
   "QuickER sends only the selected hospital, ETA, source, comparison, and labelled availability status to the local model. Unsupported clinical claims are rejected.": "QuickER envoie uniquement au modèle local l’hôpital sélectionné, le temps d’arrivée, la source, la comparaison et le statut de disponibilité indiqué. Les affirmations cliniques non étayées sont rejetées.",
   "Generate AI brief": "Générer un résumé par IA",
+  // ER status and simplified home screen
+  "ER confirmed": "Urgences confirmées",
+  "ER not confirmed": "Urgences non confirmées",
+  "No ER listed": "Pas d’urgences indiquées",
+  "View route": "Voir l’itinéraire",
+  "Call hospital": "Appeler l’hôpital",
+  "Why this hospital?": "Pourquoi cet hôpital ?",
+  "Skip": "Passer",
 };
 
 const tables: Record<Exclude<RuntimeLanguage, "en">, TranslationTable> = {
@@ -548,6 +564,21 @@ interface PatternTranslation {
 }
 
 const patterns: PatternTranslation[] = [
+  {
+    pattern: /^(\d+) min longer to reach a confirmed ER$/,
+    ar: (match) => `${match[1]} دقيقة إضافية للوصول إلى قسم طوارئ مؤكد`,
+    fr: (match) => `${match[1]} min de plus pour rejoindre des urgences confirmées`,
+  },
+  {
+    pattern: /^\+(\d+) min for a confirmed ER$/,
+    ar: (match) => `+${match[1]} دقيقة لقسم طوارئ مؤكد`,
+    fr: (match) => `+${match[1]} min pour des urgences confirmées`,
+  },
+  {
+    pattern: /^(.+) has the raw fastest ETA, but public map data does not confirm it has an emergency department\. (.+) is ER-confirmed and only slightly slower\.$/,
+    ar: (match) => `${match[1]} لديه أسرع وقت وصول، لكن بيانات الخرائط العامة لا تؤكد وجود قسم طوارئ فيه. ${match[2]} لديه قسم طوارئ مؤكد وهو أبطأ بقليل فقط.`,
+    fr: (match) => `${match[1]} a le temps d’arrivée brut le plus rapide, mais les données cartographiques publiques ne confirment pas qu’il dispose d’un service d’urgences. ${match[2]} a des urgences confirmées et n’est que légèrement plus lent.`,
+  },
   {
     pattern: /^(\d+) km radius$/,
     ar: (match) => `نطاق ${match[1]} كم`,
