@@ -1,14 +1,19 @@
 import { useRef, useState } from "react";
 import {
   AlertCircle,
+  Ambulance,
   ChevronDown,
   Clock3,
+  HeartPulse,
   LoaderCircle,
   MapPin,
   Navigation,
   Phone,
   RefreshCw,
   Route,
+  Siren,
+  Stethoscope,
+  type LucideIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,6 +33,7 @@ import {
   type AvailabilityStatus,
 } from "@/services/availability";
 import type { EtaSource } from "@/services/routing";
+import { HELP_KIND_LABELS, type HelpKind } from "@/services/nearbyHelp";
 import {
   emergencyTypeLabel,
   erStatusLabel,
@@ -49,6 +55,13 @@ const availabilityStyles: Record<AvailabilityStatus, string> = {
   limited: "border-warning text-warning",
   diverting: "border-destructive text-destructive",
   unknown: "text-muted-foreground",
+};
+
+const helpIcons: Record<HelpKind, LucideIcon> = {
+  ambulance: Ambulance,
+  "civil-defense": Siren,
+  "first-aid": HeartPulse,
+  clinic: Stethoscope,
 };
 
 const erStatusStyles: Record<ErStatus, string> = {
@@ -124,6 +137,7 @@ const Index = () => {
     error,
     fetchHospitals,
     bestOption,
+    nearbyHelp,
     routingStatus,
     specialtyFallback,
     searchCriteria,
@@ -568,6 +582,69 @@ const Index = () => {
             </div>
           </Card>
         )}
+
+        {nearbyHelp.length > 0 && hospitals.length > 0 && !isInitialSearch ? (
+          <Card className="p-4 sm:p-6">
+            <h2 className="text-xl font-semibold">Other emergency help nearby</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              These are not hospitals. For a serious emergency, call an ambulance or go to one of the hospitals above.
+            </p>
+            <ul className="mt-4 space-y-3">
+              {nearbyHelp.map((place) => {
+                const Icon = helpIcons[place.kind];
+                return (
+                  <li key={place.id} className="rounded-xl border border-border p-4">
+                    <div className="flex items-start gap-3">
+                      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-semibold">
+                          {place.name ? (
+                            <span translate="no" data-no-runtime-translate="true">
+                              {place.name}
+                            </span>
+                          ) : (
+                            HELP_KIND_LABELS[place.kind]
+                          )}
+                        </h3>
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                          <Badge variant="outline" className="text-xs">
+                            {HELP_KIND_LABELS[place.kind]}
+                          </Badge>
+                          <span>{`${place.distanceKm.toFixed(1)} km away (straight line)`}</span>
+                        </div>
+                        <p className="mt-2 text-xs text-muted-foreground">{place.note}</p>
+                        {place.hours ? (
+                          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <Clock3 className="h-3.5 w-3.5 shrink-0" />
+                            <span translate="no" data-no-runtime-translate="true">
+                              {place.hours}
+                            </span>
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+                    <div className="mt-3 flex gap-2">
+                      <Button asChild size="sm" variant="outline" className="flex-1">
+                        <a href={navigationUrl(place)} target="_blank" rel="noopener noreferrer">
+                          <Navigation className="mr-2 h-4 w-4" />
+                          Directions
+                        </a>
+                      </Button>
+                      {place.phone ? (
+                        <Button asChild size="sm" variant="outline" className="flex-1">
+                          <a href={`tel:${place.phone}`}>
+                            <Phone className="mr-2 h-4 w-4" />
+                            Call this place
+                          </a>
+                        </Button>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+        ) : null}
 
         {decisionEvidence ? (
           <details className="group rounded-2xl border bg-card shadow-soft">

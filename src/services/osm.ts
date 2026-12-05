@@ -145,12 +145,15 @@ async function loadFromOverpass(
     out center tags 50;
   `;
 
+  return queryOverpassMirrors(query);
+}
+
+async function queryOverpassMirrors(query: string): Promise<OSMHospital[]> {
   let lastError: unknown;
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
-      const hospitals = await fetchFromOverpass(endpoint, query);
       // A successful empty answer is still valid for this provider.
-      return hospitals;
+      return await fetchFromOverpass(endpoint, query);
     } catch (error) {
       lastError = error;
     }
@@ -321,4 +324,49 @@ export async function fetchHospitalsFromOSM(
     .finally(() => pendingRequests.delete(key));
   pendingRequests.set(key, request);
   return request;
+}
+
+const helpCache = new Map<string, HospitalCacheEntry>();
+
+/**
+ * Ambulance stations, Civil Defense/fire stations, first-aid points and
+ * clinics near a coordinate. Results are capped per group so clinics in a
+ * dense city cannot crowd out ambulance stations.
+ */
+export async function fetchHelpPointsFromOSM(
+  lat: number,
+  lng: number,
+  radiusKm: number,
+): Promise<OSMHospital[]> {
+  const radiusMeters = Math.min(Math.max(Math.round(radiusKm * 1000), 300), 5000);
+  const key = searchKey(lat, lng, radiusMeters / 1000);
+  const cached = helpCache.get(key);
+  if (cached && cached.expiresAt > Date.now()) return cached.hospitals;
+
+  const around = `(around:${radiusMeters},${lat},${lng})`;
+  const query = `
+    [out:json][timeout:8];
+    (
+      nwr["emergency"~"^(ambulance_station|civil_defence|first_aid|first_aid_kit|defibrillator)$"]${around};
+      nwr["amenity"~"^(fire_station|civil_defence|first_aid)$"]${around};
+      nwr["healthcare"="first_aid"]${around};
+    )->.urgent;
+    (
+      nwr["amenity"="clinic"]${around};
+      nwr["healthcare"~"^(clinic|centre)$"]${around};
+    )->.clinics;
+    .urgent out center tags 40;
+    .clinics out center tags 60;
+  `;
+  try {
+    const places = await queryOverpassMirrors(query);
+    helpCache.set(key, { hospitals: places, expiresAt: Date.now() + CACHE_TTL_MS });
+    return places;
+  } catch {
+    // Built-in Lebanon list; not cached so the next search tries online again.
+    const { LEBANON_HELP_SNAPSHOT } = await import("@/data/lebanonHelpSnapshot");
+    return LEBANON_HELP_SNAPSHOT.filter(
+      (place) => haversineKm(lat, lng, place.lat, place.lng) <= radiusMeters / 1000,
+    );
+  }
 }

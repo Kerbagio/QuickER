@@ -289,6 +289,19 @@ const ar: TranslationTable = {
   "Eye and ENT specialty hospital. No general emergency department listed.": "مستشفى متخصص في العيون والأنف والأذن والحنجرة. لا يوجد قسم طوارئ عام مدرج.",
   "Children's cancer centre. For emergencies use the main hospital emergency department.": "مركز لسرطان الأطفال. في حالات الطوارئ توجّه إلى قسم الطوارئ في المستشفى الرئيسي.",
   "Same ETA as the closest option": "وقت الوصول نفسه للخيار الأقرب",
+  // Other emergency help nearby (src/services/nearbyHelp.ts)
+  "Other emergency help nearby": "مساعدة طارئة أخرى قريبة",
+  "These are not hospitals. For a serious emergency, call an ambulance or go to one of the hospitals above.": "هذه ليست مستشفيات. في حالة طارئة خطيرة، اتصل بالإسعاف أو توجّه إلى أحد المستشفيات أعلاه.",
+  "Ambulance station": "مركز إسعاف",
+  "Civil Defense / fire station": "مركز دفاع مدني / إطفاء",
+  "First aid": "إسعافات أولية",
+  "Clinic / health centre": "عيادة / مركز صحي",
+  "Not a hospital. Calling the ambulance number is usually faster than going there.": "ليس مستشفى. الاتصال برقم الإسعاف أسرع عادةً من الذهاب إليه.",
+  "Not a hospital. Rescue and first aid; crews may be out on calls.": "ليس مستشفى. إنقاذ وإسعافات أولية؛ قد تكون الفرق في مهمة.",
+  "Basic first aid only. Not a hospital.": "إسعافات أولية بسيطة فقط. ليس مستشفى.",
+  "No emergency department. May help with minor injuries during opening hours.": "لا يوجد قسم طوارئ. قد يساعد في الإصابات البسيطة خلال ساعات العمل.",
+  "Directions": "الاتجاهات",
+  "Call this place": "اتصل بهذا المكان",
 };
 
 const fr: TranslationTable = {
@@ -578,6 +591,19 @@ const fr: TranslationTable = {
   "Eye and ENT specialty hospital. No general emergency department listed.": "Hôpital spécialisé en ophtalmologie et ORL. Aucun service d’urgences général indiqué.",
   "Children's cancer centre. For emergencies use the main hospital emergency department.": "Centre de cancérologie pédiatrique. En cas d’urgence, allez aux urgences de l’hôpital principal.",
   "Same ETA as the closest option": "Même temps d’arrivée que l’option la plus proche",
+  // Other emergency help nearby (src/services/nearbyHelp.ts)
+  "Other emergency help nearby": "Autres secours à proximité",
+  "These are not hospitals. For a serious emergency, call an ambulance or go to one of the hospitals above.": "Ce ne sont pas des hôpitaux. En cas d’urgence grave, appelez une ambulance ou allez dans l’un des hôpitaux ci-dessus.",
+  "Ambulance station": "Poste d’ambulances",
+  "Civil Defense / fire station": "Défense civile / caserne de pompiers",
+  "First aid": "Premiers secours",
+  "Clinic / health centre": "Clinique / centre de santé",
+  "Not a hospital. Calling the ambulance number is usually faster than going there.": "Pas un hôpital. Appeler le numéro d’ambulance est généralement plus rapide que de s’y rendre.",
+  "Not a hospital. Rescue and first aid; crews may be out on calls.": "Pas un hôpital. Secours et premiers soins ; les équipes peuvent être en intervention.",
+  "Basic first aid only. Not a hospital.": "Premiers secours de base uniquement. Pas un hôpital.",
+  "No emergency department. May help with minor injuries during opening hours.": "Pas de service d’urgences. Peut aider pour les blessures légères aux heures d’ouverture.",
+  "Directions": "Itinéraire",
+  "Call this place": "Appeler ce lieu",
 };
 
 const tables: Record<Exclude<RuntimeLanguage, "en">, TranslationTable> = {
@@ -592,6 +618,11 @@ interface PatternTranslation {
 }
 
 const patterns: PatternTranslation[] = [
+  {
+    pattern: /^(\d+(?:\.\d+)?) km away \(straight line\)$/,
+    ar: (match) => `على بعد ${match[1]} كم (خط مستقيم)`,
+    fr: (match) => `À ${match[1]} km (à vol d’oiseau)`,
+  },
   {
     pattern: /^(.+) is closer, but (.+) has the same ETA and stronger emergency-department or availability evidence\.$/,
     ar: (match) => `${match[1]} أقرب، لكن ${match[2]} لديه وقت الوصول نفسه وأدلة أقوى على وجود قسم طوارئ أو على التوفر.`,

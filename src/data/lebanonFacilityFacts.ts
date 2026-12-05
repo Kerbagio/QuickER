@@ -121,25 +121,27 @@ export const LEBANON_FACILITY_FACTS: Record<string, FacilityFact> = {
     source: "OpenStreetMap entry: UNIFIL hospital",
   },
 
-  // ── Not emergency hospitals (removed from results) ─────────────────────
-  "node-311125957": { status: "not-hospital", source: OSM_ENTRY }, // Lebanese Red Cross station
-  "way-478650547": { status: "not-hospital", source: OSM_ENTRY }, // Lebanese Red Cross station
-  "way-617004379": { status: "not-hospital", source: OSM_ENTRY }, // Lebanese Red Cross station
-  "node-3068442398": { status: "not-hospital", source: OSM_ENTRY }, // Red Cross station
-  "node-3893208566": { status: "not-hospital", source: OSM_ENTRY }, // Croix Rouge Libanaise station
-  "node-7930789032": { status: "not-hospital", source: OSM_ENTRY }, // Civil Defense
+  // ── Not hospitals ──────────────────────────────────────────────────────
+  // Removed from the hospital ranking. Those with `help` are listed under
+  // "Other emergency help nearby" instead (Red Cross, Civil Defense, clinics).
+  "node-311125957": { status: "not-hospital", help: "ambulance", source: OSM_ENTRY }, // Lebanese Red Cross station
+  "way-478650547": { status: "not-hospital", help: "ambulance", source: OSM_ENTRY }, // Lebanese Red Cross station
+  "way-617004379": { status: "not-hospital", help: "ambulance", source: OSM_ENTRY }, // Lebanese Red Cross station
+  "node-3068442398": { status: "not-hospital", help: "ambulance", source: OSM_ENTRY }, // Red Cross station
+  "node-3893208566": { status: "not-hospital", help: "ambulance", source: OSM_ENTRY }, // Croix Rouge Libanaise station
+  "node-7930789032": { status: "not-hospital", help: "civil-defense", source: OSM_ENTRY }, // Civil Defense
   "node-8210281883": { status: "not-hospital", source: OSM_ENTRY }, // Pet market & vet hospital
   "node-6442822186": { status: "not-hospital", source: OSM_ENTRY }, // Khaldé laboratory
   "node-2214678948": { status: "not-hospital", source: OSM_ENTRY }, // Ras Beirut pharmacy
   "node-4547573490": { status: "not-hospital", source: OSM_ENTRY }, // Cosmetic surgery building
   "way-211453309": { status: "not-hospital", source: OSM_ENTRY }, // AUH Family Medicine (outpatient)
   "node-7248082285": { status: "not-hospital", source: OSM_ENTRY }, // AUBMC Halim & Aida Daniel (outpatient)
-  "node-4422870691": { status: "not-hospital", source: OSM_ENTRY }, // Wadi Khaled dispensary
-  "node-4048571547": { status: "not-hospital", source: OSM_ENTRY }, // Wadi Khaled health centre
-  "way-1044458284": { status: "not-hospital", source: OSM_ENTRY }, // Health centre, Akkar
-  "node-1889842734": { status: "not-hospital", source: OSM_ENTRY }, // Hariri dispensary
-  "node-9294354428": { status: "not-hospital", source: OSM_ENTRY }, // Sarba dispensary
-  "node-9690248574": { status: "not-hospital", source: OSM_ENTRY }, // Hariri health centre
+  "node-4422870691": { status: "not-hospital", help: "clinic", source: OSM_ENTRY }, // Wadi Khaled dispensary
+  "node-4048571547": { status: "not-hospital", help: "clinic", source: OSM_ENTRY }, // Wadi Khaled health centre
+  "way-1044458284": { status: "not-hospital", help: "clinic", source: OSM_ENTRY }, // Health centre, Akkar
+  "node-1889842734": { status: "not-hospital", help: "clinic", source: OSM_ENTRY }, // Hariri dispensary
+  "node-9294354428": { status: "not-hospital", help: "clinic", source: OSM_ENTRY }, // Sarba dispensary
+  "node-9690248574": { status: "not-hospital", help: "clinic", source: OSM_ENTRY }, // Hariri health centre
   "way-585187493": { status: "not-hospital", source: "Duplicate map entry of Clemenceau Medical Center" },
   "way-483236077": { status: "not-hospital", source: "Duplicate map entry of Al Rasoul Al Azam Hospital" },
 };

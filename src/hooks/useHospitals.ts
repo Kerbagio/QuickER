@@ -2,6 +2,7 @@ import { useCallback, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { usePageMemory } from "@/hooks/usePageMemory";
 import { normalizeEmergencyType } from "@/services/emergency";
+import type { NearbyHelp } from "@/services/nearbyHelp";
 import {
   hospitalSearchErrorMessage,
   searchHospitals,
@@ -27,6 +28,7 @@ interface UseHospitalsReturn {
     options?: HospitalSearchOptions,
   ) => Promise<void>;
   bestOption: Hospital | null;
+  nearbyHelp: NearbyHelp[];
   routingStatus: RoutingStatus;
   specialtyFallback: boolean;
   searchCriteria: Pick<
@@ -39,6 +41,10 @@ export const useHospitals = (memoryKey = "shared"): UseHospitalsReturn => {
   const requestSequence = useRef(0);
   const [hospitals, setHospitals] = usePageMemory<Hospital[]>(
     `${memoryKey}.hospitals`,
+    [],
+  );
+  const [nearbyHelp, setNearbyHelp] = usePageMemory<NearbyHelp[]>(
+    `${memoryKey}.nearbyHelp`,
     [],
   );
   const [loading, setLoading] = usePageMemory(`${memoryKey}.loading`, false);
@@ -85,6 +91,7 @@ export const useHospitals = (memoryKey = "shared"): UseHospitalsReturn => {
         const result = await searchHospitals(lat, lng, options);
         if (requestId !== requestSequence.current) return;
         setHospitals(result.hospitals);
+        setNearbyHelp(result.nearbyHelp ?? []);
         setSpecialtyFallback(result.specialtyFallback);
         setRoutingStatus(result.routingStatus);
         setSearchCriteria({
@@ -104,6 +111,7 @@ export const useHospitals = (memoryKey = "shared"): UseHospitalsReturn => {
         const message = hospitalSearchErrorMessage(caughtError);
         setError(message);
         setHospitals([]);
+        setNearbyHelp([]);
         toast({
           title: "Unable to rank hospitals",
           description: message,
@@ -117,6 +125,7 @@ export const useHospitals = (memoryKey = "shared"): UseHospitalsReturn => {
       setError,
       setHospitals,
       setLoading,
+      setNearbyHelp,
       setRoutingStatus,
       setSearchCriteria,
       setSpecialtyFallback,
@@ -130,6 +139,7 @@ export const useHospitals = (memoryKey = "shared"): UseHospitalsReturn => {
     error,
     fetchHospitals,
     bestOption: hospitals[0] ?? null,
+    nearbyHelp,
     routingStatus,
     specialtyFallback,
     searchCriteria,

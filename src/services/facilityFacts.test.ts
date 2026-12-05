@@ -57,5 +57,7 @@ describe("facility facts", () => {
     const ids = new Set(LEBANON_HOSPITAL_SNAPSHOT.map((hospital) => hospital.id));
     expect(ids.has(AUBMC)).toBe(true);
     expect(ids.has(VET_TAGGED_AS_ER)).toBe(false);
+    // Red Cross stations stay so they can be listed as nearby help offline.
+    expect(ids.has("way-478650547")).toBe(true);
   });
 });

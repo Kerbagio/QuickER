@@ -11,12 +11,21 @@ import {
 } from "@/services/emergency";
 import { buildDecisionEvidence } from "@/services/decisionEvidence";
 import {
+  facilityHelpKind,
   facilityNote,
   isNotAHospital,
   resolveErStatus,
 } from "@/services/facilityFacts";
 import {
+  HELP_RADIUS_KM,
+  helpKindFromTags,
+  selectNearbyHelp,
+  type HelpCandidate,
+  type NearbyHelp,
+} from "@/services/nearbyHelp";
+import {
   type OSMHospital,
+  fetchHelpPointsFromOSM,
   fetchHospitalsFromOSM,
 } from "@/services/osm";
 import {
@@ -68,6 +77,30 @@ export interface HospitalSearchResult {
   bestOption: Hospital;
   routingStatus: RoutingStatus;
   specialtyFallback: boolean;
+  /** Ambulance stations, Civil Defense, first aid, clinics: not hospitals. */
+  nearbyHelp: NearbyHelp[];
+}
+
+// How long to wait for help places once hospitals are ready. The request
+// starts together with the hospital search, so it is usually done already.
+const HELP_WAIT_MS = 2_500;
+
+function waitForHelpPlaces(
+  request: Promise<OSMHospital[]>,
+): Promise<OSMHospital[]> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<OSMHospital[]>((resolve) => {
+    timer = setTimeout(() => resolve([]), HELP_WAIT_MS);
+  });
+  return Promise.race([request, timeout]).finally(() => clearTimeout(timer));
+}
+
+function helpCandidates(places: OSMHospital[]): HelpCandidate[] {
+  return places.flatMap((place) => {
+    const name = place.tags?.name ?? "";
+    const kind = helpKindFromTags(place.tags, name);
+    return kind ? [{ id: place.id, name, lat: place.lat, lng: place.lng, kind, tags: place.tags }] : [];
+  });
 }
 
 export type HospitalSearchErrorCode =
@@ -160,14 +193,27 @@ export async function searchHospitals(
     throw new HospitalSearchError("offline");
   }
 
+  const helpRadiusKm = Math.min(radiusKm, HELP_RADIUS_KM);
+  // Never fails the search: help places are extra information.
+  const helpRequest = Promise.resolve()
+    .then(() => fetchHelpPointsFromOSM(lat, lng, helpRadiusKm))
+    .catch(() => [] as OSMHospital[]);
+
   let osmHospitals: OSMHospital[];
   try {
     osmHospitals = await fetchHospitalsFromOSM(lat, lng, radiusKm);
   } catch {
     throw new HospitalSearchError("provider-unavailable");
   }
-  // Drop places mapped as hospitals that are not (Red Cross stations, vets,
-  // labs, outpatient clinics, duplicate entries…).
+  // Places mapped as hospitals that are not (Red Cross stations, vets, labs,
+  // duplicates…) leave the ranking; those that can still help are listed as
+  // nearby help.
+  const misfiledHelp: HelpCandidate[] = osmHospitals.flatMap((place) => {
+    const kind = facilityHelpKind(place.id);
+    return kind
+      ? [{ id: place.id, name: place.tags?.name ?? "", lat: place.lat, lng: place.lng, kind, tags: place.tags }]
+      : [];
+  });
   osmHospitals = osmHospitals.filter((hospital) => !isNotAHospital(hospital.id));
   if (osmHospitals.length === 0) {
     throw new HospitalSearchError("no-hospitals");
@@ -232,6 +278,11 @@ export async function searchHospitals(
   const bestOption = hospitals[0];
   if (!bestOption) throw new HospitalSearchError("no-routes");
   const evidence = buildDecisionEvidence(hospitals);
+  const nearbyHelp = selectNearbyHelp(
+    origin,
+    [...misfiledHelp, ...helpCandidates(await waitForHelpPlaces(helpRequest))],
+    helpRadiusKm,
+  );
 
   if (options.recordDecision !== false) {
     recordDecision({
@@ -265,5 +316,6 @@ export async function searchHospitals(
       generatedAt: routingResult.generatedAt,
     },
     specialtyFallback,
+    nearbyHelp,
   };
 }

@@ -3,6 +3,7 @@ import {
   LEBANON_FACTS_CHECKED,
 } from "@/data/lebanonFacilityFacts";
 import { erStatusFromTags, type ErStatus } from "@/services/emergency";
+import type { HelpKind } from "@/services/nearbyHelp";
 
 /**
  * Researched facts that override OpenStreetMap tags for specific facilities.
@@ -12,7 +13,8 @@ import { erStatusFromTags, type ErStatus } from "@/services/emergency";
  * - closed: reported closed; ranked last with a warning
  * - restricted: may not treat the public (e.g. military hospitals)
  * - not-hospital: mapped as a hospital but is not one (Red Cross station,
- *   vet, lab, pharmacy, outpatient clinic, duplicate entry…); removed
+ *   vet, lab, pharmacy, outpatient clinic, duplicate entry…); removed from
+ *   the ranking, and listed as nearby help when `help` is set
  */
 export type FacilityStatus =
   | "er"
@@ -25,6 +27,8 @@ export interface FacilityFact {
   status: FacilityStatus;
   /** Short English explanation, shown to the user for warnings. */
   note?: string;
+  /** For not-hospital entries that can still help (Red Cross, clinics…). */
+  help?: HelpKind;
   /** Where the fact comes from. */
   source: string;
 }
@@ -43,6 +47,12 @@ export function facilityFact(osmId: string): FacilityFact | undefined {
 
 export function isNotAHospital(osmId: string): boolean {
   return facilityFact(osmId)?.status === "not-hospital";
+}
+
+/** The kind of help a mapped "hospital" that is not one can still give. */
+export function facilityHelpKind(osmId: string): HelpKind | undefined {
+  const fact = facilityFact(osmId);
+  return fact?.status === "not-hospital" ? fact.help : undefined;
 }
 
 /** ER status from researched facts first, then from the OSM emergency tag. */
