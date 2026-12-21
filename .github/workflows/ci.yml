@@ -21,5 +21,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+        env:
+          # The model runs in the browser, so skip onnxruntime-node's GPU download (it returns 404).
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - name: Type-check, lint, and build
         run: npm run check

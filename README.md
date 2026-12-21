@@ -1,5 +1,7 @@
 # QuickER
 
+**[Try the live demo](https://kerbagio.github.io/QuickER/)**
+
 QuickER ranks nearby hospitals by the fastest suitable travel option—not straight-line distance alone. It combines public hospital data, road travel times, emergency-type filters, an optional live-traffic layer, and a clearly labelled demo availability feed.
 
 > QuickER is routing decision support, not a medical service or ambulance dispatcher. It does not diagnose, confirm hospital capability, or replace local emergency services.
@@ -70,7 +72,7 @@ Never commit `.dev.vars`, `.env`, or real keys.
 1. In this repository, open **Settings → Pages** and choose **GitHub Actions** as the source.
 2. Merge the feature branch into `main`.
 3. The included **Deploy GitHub Pages** workflow builds the correct repository path and publishes the site.
-4. Open `https://kerbagio.github.io/quickerold/` and verify the road-network and fallback source badges.
+4. Open `https://kerbagio.github.io/QuickER/` and verify the road-network and fallback source badges.
 
 The static deployment needs no account beyond the existing GitHub repository, no API key, and no billing. The `functions/api` directory remains an optional integration example for an eligible organization that later wants to manage TomTom or openrouteservice secrets after reviewing those providers' terms. `public/_redirects` preserves React routes on compatible function hosts; GitHub Pages receives its own generated SPA fallback.
 
