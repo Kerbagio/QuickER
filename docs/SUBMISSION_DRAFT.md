@@ -8,7 +8,7 @@ Copy these answers into the hackathon form after checking the project links and 
 
 **One-line pitch:** A free-first decision-support app that proves which suitable hospital is fastest by road ETA, reroutes around availability changes, and explains the verified choice on-device.
 
-**GitHub:** https://github.com/Kerbagio/quickerold
+**GitHub:** https://github.com/Kerbagio/QuickER
 
 **Live app:** `Add the final GitHub Pages URL after deployment`
 
