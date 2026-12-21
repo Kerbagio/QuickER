@@ -176,6 +176,11 @@ All colors MUST be HSL.
   .h-screen-dvh { height: 100dvh; }
 }
 
+/* OpenStreetMap only has light tiles, so darken them to match dark mode. */
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
 /* Hide leaflet-routing-machine's default directions panel; QuickER uses its own. */
 .leaflet-routing-container {
   display: none !important;

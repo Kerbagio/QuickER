@@ -21,7 +21,6 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-routing-machine";
 import "leaflet-routing-machine/dist/leaflet-routing-machine.css";
-import { useTheme } from "next-themes";
 import type { AvailabilityStatus } from "@/services/availability";
 import { availabilityLabel } from "@/services/availability";
 import {
@@ -95,9 +94,8 @@ const isochroneColors: Record<number, string> = {
   15: "#ef4444",
 };
 
-function tileUrl(dark: boolean): string {
-  return `https://{s}.basemaps.cartocdn.com/${dark ? "dark_all" : "light_all"}/{z}/{x}/{y}{r}.png`;
-}
+// OpenStreetMap needs no API key. It only has light tiles, so index.css darkens them in dark mode.
+const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
 function hideRoutingMachineUi() {
   document.querySelectorAll(".leaflet-routing-container").forEach((node) => {
@@ -120,7 +118,6 @@ const Map = forwardRef<MapRef, MapProps>(
     },
     ref,
   ) => {
-    const { resolvedTheme } = useTheme();
     const mapContainerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<L.Map | null>(null);
     const userLocationRef = useRef<Coordinate | null>(null);
@@ -128,7 +125,6 @@ const Map = forwardRef<MapRef, MapProps>(
     const hospitalLayerRef = useRef<L.LayerGroup | null>(null);
     const isochroneLayerRef = useRef<L.LayerGroup | null>(null);
     const searchRadiusLayerRef = useRef<L.LayerGroup | null>(null);
-    const tileLayerRef = useRef<L.TileLayer | null>(null);
     const routingControlRef = useRef<L.Routing.Control | null>(null);
     const onLocationSelectRef = useRef(onLocationSelect);
     const onIsochroneSourceChangeRef = useRef(onIsochroneSourceChange);
@@ -335,9 +331,9 @@ const Map = forwardRef<MapRef, MapProps>(
         [33.8938, 35.5018],
         12,
       );
-      const startsDark = document.documentElement.classList.contains("dark");
-      tileLayerRef.current = L.tileLayer(tileUrl(startsDark), {
-        attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+      L.tileLayer(TILE_URL, {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19,
       }).addTo(map);
       L.control.zoom({ position: "topright" }).addTo(map);
@@ -352,15 +348,9 @@ const Map = forwardRef<MapRef, MapProps>(
         clearRoutingControl();
         map.remove();
         mapRef.current = null;
-        tileLayerRef.current = null;
         userMarkerRef.current = null;
       };
     }, [clearRoutingControl]);
-
-    useEffect(() => {
-      if (!resolvedTheme || !tileLayerRef.current) return;
-      tileLayerRef.current.setUrl(tileUrl(resolvedTheme === "dark"));
-    }, [mapReady, resolvedTheme]);
 
     useEffect(() => {
       if (!mapReady || !userLocation || !showUserLocation) return;
