@@ -6,6 +6,16 @@ QuickER ranks nearby hospitals by the fastest suitable travel option—not strai
 
 > QuickER is routing decision support, not a medical service or ambulance dispatcher. It does not diagnose, confirm hospital capability, or replace local emergency services.
 
+![QuickER picks Rizk Hospital, 4 minutes away by road, and draws the route on a map of Beirut](docs/images/route.jpg)
+
+<p align="center">
+  <img src="docs/images/phone-result.png" width="32%" alt="The fastest suitable hospital on a phone">
+  <img src="docs/images/phone-route.jpg" width="32%" alt="The route to it on a phone">
+  <img src="docs/images/phone-alternatives.png" width="32%" alt="The other hospitals, ranked">
+</p>
+
+The pictures use the app's Beirut demo point. Map © OpenStreetMap contributors.
+
 ## What works with no account or API key
 
 - Browser GPS or a clearly labelled Beirut presentation point.
