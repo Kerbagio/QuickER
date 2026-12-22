@@ -10,7 +10,7 @@ Copy these answers into the hackathon form after checking the project links and 
 
 **GitHub:** https://github.com/Kerbagio/QuickER
 
-**Live app:** `Add the final GitHub Pages URL after deployment`
+**Live app:** https://kerbagio.github.io/QuickER/
 
 **Demo video:** `Add the uploaded MP4 link or form upload`
 
